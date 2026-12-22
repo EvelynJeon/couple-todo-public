@@ -5,7 +5,26 @@
 </head>
 <body><main>
 
-<div id="app">
+<section id="accessGate" class="access-gate" aria-labelledby="accessTitle">
+  <h1 id="accessTitle">couple-todo-public</h1>
+  <p id="accessStatus" role="status">Loading sign-in…</p>
+  <div id="clerkSignIn" hidden></div>
+  <div id="pairSetup" hidden>
+    <h2>Share a space</h2>
+    <p>Create a space to get a code, or enter the code your partner sent you.</p>
+    <button id="createSpace" class="primary" type="button">Create a space</button>
+    <form id="joinSpace">
+      <label for="joinCode">Invitation code</label>
+      <div class="pair-controls">
+        <input id="joinCode" name="code" type="text" placeholder="12-character code" maxlength="16"
+          required autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit">Join space</button>
+      </div>
+    </form>
+    <button id="setupSignOut" type="button">Sign out</button>
+  </div>
+</section>
+<div id="app" hidden>
 <aside class="dashboard-sidebar">
   <h1><img class="sidebar-mark" src="./ae-home-icon.png" width="36" height="36" alt=""><span>couple-todo-public</span></h1>
   <nav aria-label="Main navigation">
@@ -16,17 +35,34 @@
     <button data-ui-icon="film" id="moviesTab" aria-pressed="false" aria-label="Movies"><span class="dashboard-tab-label">Movies</span></button>
   </nav>
   <div class="dashboard-actions">
+    <button id="shareSpace" data-ui-icon="people" type="button">Shared space</button>
+    <button id="signOut" type="button">Sign out</button>
     <button data-ui-icon="settings" id="settingsButton" type="button">Settings</button>
   </div>
 </aside>
 <div id="dashboardContent" class="dashboard-content">
   <p id="status" role="status" hidden></p>
+  <p id="boardConnection" role="status" hidden></p>
   <template data-fragment="./dashboard.html"></template>
   <template data-fragment="./calendar.html"></template>
   <template data-fragment="./plans.html"></template>
   <template data-fragment="./food.html"></template>
   <template data-fragment="./movies.html"></template>
 </div></div>
+<dialog id="inviteDialog" aria-labelledby="inviteTitle">
+  <h2 id="inviteTitle">Shared space</h2>
+  <p id="inviteHint"></p>
+  <div id="inviteControls" class="pair-controls" hidden>
+    <label for="inviteCode">Invitation code</label>
+    <input id="inviteCode" type="text" readonly>
+    <button id="copyInvite" type="button">Copy code</button>
+  </div>
+  <p id="inviteStatus" role="status" hidden></p>
+  <form method="dialog" class="controls">
+    <button id="renewInvite" type="button" hidden>Generate new code</button>
+    <button class="primary" autofocus>Done</button>
+  </form>
+</dialog>
 <template data-fragment="./settings.html"></template>
 <template data-fragment="./dialogs.html"></template>
 </main>

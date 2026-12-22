@@ -1,0 +1,10 @@
+{
+  "name": "couple-todo-public",
+  "private": true,
+  "type": "module",
+  "engines": {"node": "22.x"},
+  "dependencies": {
+    "@clerk/backend": "^3.0.0",
+    "postgres": "^3.4.7"
+  }
+}

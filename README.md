@@ -1,36 +1,22 @@
 # couple-todo-public
 
-A browser-based app for organizing two people’s tasks, comparing weekly schedules, and keeping lists of places to eat and movies to watch. The app opens directly to the dashboard. Data is stored in the current browser and stays on that device.
+A shared dashboard for two people. Both people sign in with Clerk. One creates a space and sends the invitation code to the other. The other signs in with their own account and enters the code to join. A code can be used once and expires after 24 hours.
 
-## Features
+Both accounts share the task board, calendar, weekly schedules, Food Map, movies, and theme. Each person sees their own assignments under **My Tasks**. Changes refresh in the other person's open tab within a few seconds. The previous browser-only release saved its data to that browser, and new shared spaces start empty.
 
-- **Dashboard** shows separate task lists, ordered by due date. Recently completed tasks stay crossed out for three days. Completed tasks without a due date then move to the Archive, grouped by who completed them.
-- **Calendar** shows dated tasks and events. Select a date for the full list or use the **+** button to add an item. Tasks and events can repeat weekly, monthly, or yearly.
-- **Plans** shows recurring weekly activities. View either person’s schedule, compare both schedules, or use **Find a Time** to see when both people are free.
-- **Food Map** organizes places by country. Save notes and photos, mark places as visited, and see countries darken as the visited count grows.
-- **Movies** keeps a watchlist with posters and notes. Unwatched movies appear before watched movies.
-- **Settings** saves the text highlight, button and map highlight, and background color in the current browser.
+## Deploy
 
-## Where the code lives
+1. Create a Clerk application. Configure its sign-in methods and use a production instance on a domain you own for a production rollout.
+2. Connect a PostgreSQL database to the Vercel project and run [the schema](lib/schema.sql) on the database.
+3. Configure these Vercel environment variables before deploying.
 
-| Area | Files |
+| Name | Value |
 | --- | --- |
-| App shell and startup | [`index.html`](index.html), [`bootstrap.js`](bootstrap.js), [`main.js`](main.js) |
-| Dashboard | [`dashboard.html`](dashboard.html), [`dashboard.js`](dashboard.js) |
-| Calendar | [`calendar.html`](calendar.html), [`calendar.js`](calendar.js) |
-| Plans | [`plans.html`](plans.html), [`plans.js`](plans.js) |
-| Food Map | [`food.html`](food.html), [`food.js`](food.js) |
-| Movies | [`movies.html`](movies.html), [`movies.js`](movies.js) |
-| Settings | [`settings.html`](settings.html), [`settings.js`](settings.js) |
-| Shared styles, helpers, board state, and dialogs | [`style.css`](style.css), [`shared.js`](shared.js), [`runtime.js`](runtime.js), [`dialogs.html`](dialogs.html), [`dialogs.js`](dialogs.js) |
-| Browser storage | [`storage.js`](storage.js) |
+| `CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+| `CLERK_SECRET_KEY` | Server-side Clerk secret key |
+| `DATABASE_URL` | PostgreSQL connection URL. `POSTGRES_URL` also works. |
+| `APP_ORIGIN` | Exact site origin, such as `https://tasks.example.com`. Use a comma-separated list for explicitly allowed origins. Defaults to the current public Vercel URL. |
 
-## Run locally
+Use separate Clerk and PostgreSQL instances for testing. Start the app locally with `npx vercel dev` after configuring environment variables, including the local origin in `APP_ORIGIN`. Use `node build.mjs` to verify that the static assets build.
 
-From the repository root, start a local web server.
-
-```sh
-python3 -m http.server 8000
-```
-
-Open [localhost:8000](http://localhost:8000). The Food Map loads its map library and geography from jsDelivr.
+Clerk verifies the caller before executing any board action. The server looks up membership by verified Clerk user ID. The database allows only two distinct seats per space, and invite redemption and data updates run in transactions.

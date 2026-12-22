@@ -1,12 +1,13 @@
 import {app} from './runtime.js';
 import {el} from './shared.js';
-import './settings.js';
+import {refreshTheme} from './settings.js';
 import {renderCalendar} from './calendar.js';
 import {renderDashboard,renderGreeting} from './dashboard.js';
 import {openPlans,renderPlans} from './plans.js';
-import {openFoodMap} from './food.js';
+import {openFoodMap,syncFood,refreshFoodDetails} from './food.js';
 import {loadMovies} from './movies.js';
 import {updateItems} from './storage.js';
+import {mountAccess} from './auth.js';
 
 const uiIcons = {
   dashboard:'M3 3h18v18H3z M9 3v18 M9 10h12',
@@ -58,22 +59,32 @@ function render() {
   renderPlans(app.data.items.filter(item => item.kind === 'event'));
 }
 
-app.sync = (change = null, after) => {
+app.sync = async (change, after) => {
   const status = el('status');
   try {
-    app.data.items = updateItems(change);
-  } catch {
-    status.textContent = 'Could not save or load your board. Check browser storage and try again.';
+    await updateItems(change);
+  } catch (error) {
+    status.textContent = error.message;
     status.hidden = false;
     return false;
   }
   status.hidden = true;
   after?.();
-  render();
   return true;
 };
 
-if (!app.sync()) render();
+mountAccess(({space, state}, changed) => {
+  if (!space || !state || !changed) return;
+  app.data = {me:space.seat, items:state.items};
+  refreshTheme();
+  render();
+  if (!el('food').hidden) {
+    syncFood();
+    refreshFoodDetails();
+  }
+  if (!el('movies').hidden) loadMovies();
+});
+
 setInterval(() => {
-  if (!document.hidden) renderGreeting();
+  if (!document.hidden && !el('app').hidden) renderGreeting();
 }, 15000);

@@ -509,3 +509,20 @@ input::placeholder,textarea::placeholder,.dashboard-greeting time,
   overflow-wrap:anywhere;
   pointer-events:none;
 }
+
+.access-gate {
+  width:min(100%, 28rem);
+  margin:clamp(1.5rem, 8vh, 5rem) auto;
+  padding:clamp(1rem, 5vw, 2rem);
+}
+.access-gate h1 {overflow-wrap:anywhere}
+#clerkSignIn {display:grid;justify-items:center}
+#clerkSignIn > * {max-width:100%;min-width:0}
+#joinSpace {margin-block:1.4rem;padding-block:1rem;border-block:1px solid var(--theme-line)}
+#joinSpace > label,#inviteControls > label {display:block;margin-block-end:.35rem;font-weight:600}
+.pair-controls {display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pair-controls label {flex-basis:100%}
+.pair-controls input {min-width:0;flex:1}
+#inviteCode {letter-spacing:.07em}
+#inviteDialog {background:var(--theme-background);color:var(--theme-ink);border-color:var(--theme-line)}
+#inviteDialog .controls {margin-top:1rem}

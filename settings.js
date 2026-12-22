@@ -14,9 +14,6 @@ function accentText(hex) {
 let accent = defaultAccent;
 let textHighlight = defaultAccent;
 let backgroundColor = defaultBackground;
-try {
-  [accent, textHighlight, backgroundColor] = readTheme() || [accent, textHighlight, backgroundColor];
-} catch {}
 function applyTheme(buttonColor, textColor, background) {
   accent = buttonColor;
   textHighlight = textColor;
@@ -29,6 +26,12 @@ function applyTheme(buttonColor, textColor, background) {
   style.setProperty('--theme-ink', accentText(background) === '#fff' ? '#fff' : '#202020');
 }
 applyTheme(accent, textHighlight, backgroundColor);
+export function refreshTheme() {
+  const theme = readTheme() || [defaultAccent, defaultAccent, defaultBackground];
+  if (theme[0] !== accent || theme[1] !== textHighlight || theme[2] !== backgroundColor) {
+    applyTheme(...theme);
+  }
+}
 const settingsDialog = el('settingsDialog');
 const accentInput = el('accentHex');
 const textHighlightInput = el('textHighlightHex');
@@ -99,7 +102,7 @@ function renderSavedHighlights(palettes = {}) {
   }
   selectHighlightSwatch();
 }
-el('themeForm').onsubmit = event => {
+el('themeForm').onsubmit = async event => {
   event.preventDefault();
   const fields = [accentInput, textHighlightInput, backgroundInput];
   const labels = ['button & map highlight', 'text highlight', 'background'];
@@ -112,10 +115,9 @@ el('themeForm').onsubmit = event => {
   }
   const [button, text, background] = colors;
   try {
-    saveTheme(button, text, background);
-    applyTheme(button, text, background);
+    await saveTheme(button, text, background);
     settingsDialog.close();
   } catch {
-    showThemeError('Could not save colors. Check browser storage and try again.');
+    showThemeError('Could not save colors. Please try again.');
   }
 };

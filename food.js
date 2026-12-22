@@ -1,4 +1,4 @@
-import {foodList,foodDetails} from './storage.js';
+import {foodList,foodDetails,loadImage} from './storage.js';
 import {app} from './runtime.js';
 import {el,node,action,compressPhoto} from './shared.js';
 
@@ -126,14 +126,14 @@ async function syncFood(change = null) {
   const status = el('foodStatus');
   if (change) el('addFood').disabled = true;
   try {
-    foodRows = foodList(change);
+    foodRows = await foodList(change);
     shadeVisitedCountries();
     foodSynced = true;
     status.hidden = true;
     renderFoodList();
     return true;
   } catch (error) {
-    status.textContent = 'Could not save or load the food list. Check browser storage and try again.';
+    status.textContent = 'Could not save or load the food list. Please try again.';
     status.hidden = false;
     if (!foodSynced) el('foodItems').replaceChildren();
     return false;
@@ -211,16 +211,21 @@ function renderFoodPhotos(photos) {
   gallery.replaceChildren(...photos.map((photo, index) => {
     const photoCard = node('figure', undefined, 'food-photo');
     const image = node('img');
-    image.src = photo.image;
+
     image.alt = 'Photo ' + (index + 1) + ' of ' + foodDetailItem.title;
     image.loading = 'lazy';
     photoCard.append(image);
     const caption = node('figcaption');
     const link = node('a', 'Save photo', 'food-photo-save');
-    link.href = photo.image;
+    link.hidden = true;
     link.download = 'food-map-photo-' + (index + 1) + '.jpg';
     link.setAttribute('aria-label', 'Save photo ' + (index + 1));
     caption.append(link);
+    loadImage(photo.id, foodDetailItem.id).then(src => {
+      image.src = src;
+      link.href = src;
+      link.hidden = false;
+    }).catch(() => { image.replaceWith(node('p', 'Photo unavailable')); });
     photoCard.append(caption);
     if (foodDetailEditing && photo.who === app.data.me) {
       const trash = action('', () => {
@@ -256,7 +261,7 @@ async function updateFoodDetail(change = null, files = []) {
       }
       foodDetailStatus('Saving photos…');
     }
-    const data = foodDetails(foodDetailItem.id, change);
+    const data = await foodDetails(foodDetailItem.id, change);
     foodDetailData = data;
     if (typeof data.title === 'string') {
       foodDetailItem = {...foodDetailItem, title:data.title};
@@ -268,7 +273,7 @@ async function updateFoodDetail(change = null, files = []) {
     foodDetailStatus(change?.op === 'save' ? 'Changes saved.' : '');
     return true;
   } catch (error) {
-    foodDetailStatus('Could not save or load these details. Check browser storage and try again.');
+    foodDetailStatus('Could not save or load these details. Please try again.');
     return false;
   } finally {
     setFoodDetailBusy(false);
@@ -291,4 +296,8 @@ el('foodDetailForm').onsubmit = event => {
   updateFoodDetail({op:'save', title, note:foodNote.value}, files);
 };
 
-export {openFoodMap};
+function refreshFoodDetails() {
+  if (foodDetailDialog.open && !foodDetailEditing) updateFoodDetail();
+}
+
+export {openFoodMap,syncFood,refreshFoodDetails};

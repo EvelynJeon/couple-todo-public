@@ -96,7 +96,8 @@ function setPlanEditor(open, day, start, item, occurrence) {
   const form = el('eventForm');
   form.reset();
   const fields = form.elements;
-  fields.who.value = item?.who ?? (planMode === 'partner' ? 1 : 0);
+  fields.who.replaceChildren(new Option('My Week', app.data.me), new Option('Partner’s Week', 1 - app.data.me));
+  fields.who.value = item?.who ?? (planMode === 'partner' ? 1 - app.data.me : app.data.me);
   if (item) {
     fields.title.value = item.title;
     fields.start.value = time(item.start);
