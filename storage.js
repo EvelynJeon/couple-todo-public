@@ -1,124 +1,85 @@
-const storageKey = 'couple-todo-public-data';
+let getToken;
+let current;
+let onSnapshot;
+let queue = Promise.resolve();
 
-function read() {
-  return JSON.parse(localStorage.getItem(storageKey) || 'null') || {
-    items: [], food: [], movies: [], palettes: {}
-  };
+export async function config() {
+  const response = await fetch('./api/board', {cache:'no-store'});
+  if (!response.ok) throw new Error('Sign-in is unavailable. Please try again later.');
+  return response.json();
 }
 
-function save(state) {
-  localStorage.setItem(storageKey, JSON.stringify(state));
+export function connect(token, listener) {
+  getToken = token;
+  onSnapshot = listener;
+}
+
+async function send(action, args) {
+  const token = await getToken();
+  if (!token) throw new Error('Sign in to continue.');
+  const response = await fetch('./api/board', {
+    method:'POST',
+    headers:{'Content-Type':'application/json', Authorization:'Bearer ' + token},
+    body:JSON.stringify({action, revision:current?.space?.revision, ...args})
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Could not reach the shared space.');
+  if ('space' in result) {
+    current = result.space ? {space:result.space, state:result.state ?? current?.state} : result;
+    onSnapshot(current, Boolean(result.state));
+  }
+  return result;
+}
+
+export function request(action, args = {}) {
+  const pending = queue.then(() => send(action, args));
+  queue = pending.catch(() => {});
+  return pending;
 }
 
 export function updateItems(change) {
-  const state = read();
-  if (!change) return state.items;
-
-  const {op, id, occurrence, done, scope, ...fields} = change;
-  const item = state.items.find(row => row.id === id);
-  const timestamp = new Date().toISOString();
-  switch (op) {
-    case 'task':
-    case 'event':
-    case 'calendar_event':
-      state.items.push({id:crypto.randomUUID(), kind:op === 'task' ? 'task' : 'event',
-        who:0, done:false, created_at:timestamp, ...fields});
-      break;
-    case 'edit_task':
-    case 'edit_event':
-    case 'edit_calendar_event':
-      Object.assign(item, fields);
-      break;
-    case 'delete':
-      state.items = state.items.filter(row => row.id !== id);
-      break;
-    case 'delete_occurrence':
-      if (scope === 'following') {
-        item.stops_before = [item.stops_before, occurrence].filter(Boolean).sort()[0];
-      } else {
-        item.skipped_dates = [...new Set([...(item.skipped_dates || []), occurrence])];
-      }
-      break;
-    case 'done':
-      Object.assign(item, {done, completed_by:done ? 0 : null, completed_at:done ? timestamp : null});
-      break;
-    case 'done_occurrence': {
-      const dates = new Set(item.completed_dates);
-      const times = item.completed_occurrences ||= {};
-      if (done) {
-        dates.add(occurrence);
-        times[occurrence] = timestamp;
-      } else {
-        dates.delete(occurrence);
-        delete times[occurrence];
-      }
-      item.completed_dates = [...dates];
-      break;
-    }
-    default:
-      throw new Error('Unknown item operation.');
-  }
-  save(state);
-  return state.items;
+  return request('change', {resource:'items', change});
 }
 
-export function foodList(change) {
-  const state = read();
-  if (change) {
-    const {op, id, ...fields} = change;
-    if (op === 'add') {
-      state.food.push({id:crypto.randomUUID(), who:0, visited:false, note:'', photos:[], ...fields});
-    } else if (op === 'delete') {
-      state.food = state.food.filter(row => row.id !== id);
-    } else {
-      state.food.find(row => row.id === id).visited = fields.visited;
-    }
-    save(state);
-  }
-  return state.food.map(({photos, note, ...item}) => item);
+export async function foodList(change) {
+  if (change) await request('change', {resource:'food', change});
+  return current.state.food;
 }
 
-export function foodDetails(id, change) {
-  const state = read();
-  const item = state.food.find(row => row.id === id);
-  if (change) {
-    if (change.op === 'save') {
-      item.title = change.title;
-      item.note = change.note;
-      item.photos.push(...(change.images || []).map(image => ({id:crypto.randomUUID(), who:0, image})));
-    } else {
-      item.photos = item.photos.filter(photo => photo.id !== change.id);
-    }
-    save(state);
-  }
-  return item;
+export async function foodDetails(item, change) {
+  const result = change
+    ? await request('change', {resource:'foodDetails', item, change})
+    : await request('detail', {item});
+  return result.details;
 }
 
-export function movieList(change) {
-  const state = read();
-  const id = change && (change.id || crypto.randomUUID());
-  if (change) {
-    const movie = state.movies.find(row => row.id === id);
-    if (movie) Object.assign(movie, change);
-    else state.movies.push({...change, id});
-    save(state);
-  }
-  return {items:state.movies, saved_id:id};
+export async function movieList(change) {
+  const result = change ? await request('change', {resource:'movies', change}) : {};
+  return {items:current.state.movies, saved_id:result.savedId};
 }
 
 export function readTheme() {
-  return read().theme;
+  return current?.state?.theme;
 }
 
 export function savedPalettes() {
-  return read().palettes;
+  return current?.state?.palettes;
 }
 
 export function saveTheme(button, text, background) {
-  const state = read();
-  state.theme = [button, text, background];
-  for (const [key, color] of Object.entries({buttons:button, text, backgrounds:background})) {
-    state.palettes[key] = [color, ...(state.palettes[key] || []).filter(value => value !== color)];
+  return request('change', {resource:'theme', change:{button, text, background}});
+}
+
+const images = new Map();
+
+export function loadImage(image, item) {
+  if (!images.has(image)) {
+    if (images.size >= 25) images.delete(images.keys().next().value);
+    const pending = send('image', {image, item}).then(result => result.image).catch(error => {
+      images.delete(image);
+      throw error;
+    });
+    images.set(image, pending);
   }
-  save(state);
+  return images.get(image);
 }

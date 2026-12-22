@@ -1,4 +1,4 @@
-import {movieList} from './storage.js';
+import {loadImage,movieList} from './storage.js';
 import {el,node,action,compressPhoto} from './shared.js';
 
 const movieDialog = el('movieDialog');
@@ -17,14 +17,17 @@ function movieMessage(id, message = '') {
 }
 function moviePoster(movie) {
   const poster = node('span', undefined, 'movie-poster');
-  if (!movie?.poster) {
+  if (!movie?.posterKey) {
     poster.textContent = 'No poster';
   } else {
     const image = node('img');
-    image.src = movie.poster;
+
     image.alt = movie.title + ' poster';
     image.loading = 'lazy';
     poster.append(image);
+    loadImage(movie.posterKey).then(src => { image.src = src; }).catch(() => {
+      poster.textContent = 'Poster unavailable';
+    });
   }
   return poster;
 }
@@ -54,11 +57,16 @@ async function loadMovies() {
   moviesLoading = true;
   if (!moviesLoaded) movieMessage('moviesStatus', 'Loading movies…');
   try {
-    const data = movieList(null);
+    const data = await movieList(null);
     movies = data.items;
     moviesLoaded = true;
     movieMessage('moviesStatus');
     renderMovies();
+    if (movieDialog.open && selectedMovie && !movieEditing) {
+      selectedMovie = movies.find(movie => movie.id === selectedMovie.id);
+      if (selectedMovie) renderMovieDialog();
+      else movieDialog.close();
+    }
   } catch (error) {
     movieMessage('moviesStatus', 'Could not load movies. Reopen this tab to try again.');
   } finally {
@@ -147,7 +155,7 @@ movieEditor.onsubmit = async event => {
       }
     }
     movieMessage('movieDialogStatus', 'Saving…');
-    const data = movieList(change);
+    const data = await movieList(change);
     movies = data.items;
     moviesLoaded = true;
     selectedMovie = movies.find(movie => movie.id === data.saved_id);

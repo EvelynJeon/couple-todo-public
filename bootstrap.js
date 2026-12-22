@@ -16,7 +16,7 @@ try {
 
   await import('./main.js');
 } catch (error) {
-  const status = document.getElementById('status');
+  const status = document.getElementById('accessStatus');
   status.textContent = 'Could not load the app. Refresh the page to try again.';
   status.hidden = false;
   console.error(error);
