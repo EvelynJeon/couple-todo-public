@@ -4,12 +4,13 @@ import postgres from 'postgres';
 import {applyChange} from '../lib/changes.js';
 import {foodList} from '../lib/board.js';
 
-const {CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, DATABASE_URL, POSTGRES_URL, APP_ORIGIN} = process.env;
+const {CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY, DATABASE_URL, POSTGRES_URL, APP_ORIGIN, CLERK_PROXY_URL} = process.env;
 const connection = DATABASE_URL || POSTGRES_URL;
 const authorizedParties = (APP_ORIGIN || 'https://couple-todo-public.vercel.app').split(',').map(url => url.trim());
 const clerk = CLERK_PUBLISHABLE_KEY && CLERK_SECRET_KEY && createClerkClient({
   publishableKey: CLERK_PUBLISHABLE_KEY,
-  secretKey: CLERK_SECRET_KEY
+  secretKey: CLERK_SECRET_KEY,
+  proxyUrl: CLERK_PROXY_URL
 });
 function connectDatabase(value) {
   if (!value) return null;
@@ -145,7 +146,7 @@ async function execute(sql, user, body) {
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store');
   if (!clerk || !database) return res.status(503).json({error:'Shared spaces are not configured yet.'});
-  if (req.method === 'GET') return res.json({publishableKey:CLERK_PUBLISHABLE_KEY});
+  if (req.method === 'GET') return res.json({publishableKey:CLERK_PUBLISHABLE_KEY, proxyUrl:CLERK_PROXY_URL});
   if (req.method !== 'POST') return res.status(405).json({error:'Method not allowed.'});
 
   try {

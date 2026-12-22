@@ -1,12 +1,13 @@
 import {el} from './shared.js';
 import {config,connect,request} from './storage.js';
 
-function loadScript(src, publishableKey) {
+function loadScript(src, publishableKey, proxyUrl) {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = src;
     script.crossOrigin = 'anonymous';
     if (publishableKey) script.dataset.clerkPublishableKey = publishableKey;
+    if (proxyUrl) script.dataset.clerkProxyUrl = proxyUrl;
     script.onload = resolve;
     script.onerror = () => reject(new Error('Could not load Clerk. Refresh the page to try again.'));
     document.head.append(script);
@@ -14,12 +15,12 @@ function loadScript(src, publishableKey) {
 }
 
 async function loadClerk() {
-  const {publishableKey} = await config();
+  const {publishableKey, proxyUrl} = await config();
   const domain = atob(publishableKey.split('_')[2] || '').replace(/\$$/, '');
   if (!/^[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(domain)) throw new Error('Clerk is not configured correctly.');
-  const cdn = 'https://' + domain + '/npm/';
+  const cdn = (proxyUrl || 'https://' + domain) + '/npm/';
   await loadScript(cdn + '@clerk/ui@1/dist/ui.browser.js');
-  await loadScript(cdn + '@clerk/clerk-js@6/dist/clerk.browser.js', publishableKey);
+  await loadScript(cdn + '@clerk/clerk-js@6/dist/clerk.browser.js', publishableKey, proxyUrl);
   await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
   return window.Clerk;
 }
