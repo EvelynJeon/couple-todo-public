@@ -11,7 +11,22 @@ const clerk = CLERK_PUBLISHABLE_KEY && CLERK_SECRET_KEY && createClerkClient({
   publishableKey: CLERK_PUBLISHABLE_KEY,
   secretKey: CLERK_SECRET_KEY
 });
-const database = connection && postgres(connection, {max: 2, prepare: false});
+function connectDatabase(value) {
+  if (!value) return null;
+  try {
+    const input = value.trim();
+    if (/[\r\n]/.test(input)) throw new Error('Expected one connection URI.');
+    const url = new URL(input);
+    if (!['postgres:', 'postgresql:'].includes(url.protocol)) throw new Error('Invalid database URI protocol.');
+    return postgres(url.href, {max:1, prepare:false, ssl:'require'});
+  } catch {
+    // URL parser errors can include the full input, including the database password.
+    console.error('DATABASE_URL must be a single PostgreSQL connection URI.');
+    return null;
+  }
+}
+
+const database = connectDatabase(connection);
 
 async function boardFor(sql, user, lock = false) {
   const rows = await sql`
