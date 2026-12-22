@@ -52,7 +52,12 @@ export async function mountAccess(onBoard) {
     if (!user) {
       message('accessStatus');
       el('clerkSignIn').hidden = false;
-      clerk.mountSignIn(el('clerkSignIn'), {routing:'hash'});
+      const options = {routing:'hash', fallbackRedirectUrl:'/'};
+      if (new URLSearchParams(location.search).get('auth') === 'sign-up') {
+        clerk.mountSignUp(el('clerkSignIn'), {...options, signInUrl:'/'});
+      } else {
+        clerk.mountSignIn(el('clerkSignIn'), {...options, signUpUrl:'/?auth=sign-up'});
+      }
       return;
     }
 
