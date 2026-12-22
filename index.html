@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><title>couple-todo-public</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8"><link rel="apple-touch-icon" sizes="180x180" href="./ae-home-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="./ae-home-icon.png"><link rel="stylesheet" href="./style.css">
+</head>
+<body><main>
+
+<div id="app">
+<aside class="dashboard-sidebar">
+  <h1><img class="sidebar-mark" src="./ae-home-icon.png" width="36" height="36" alt=""><span>couple-todo-public</span></h1>
+  <nav aria-label="Main navigation">
+    <button data-ui-icon="dashboard" id="todoTab" aria-pressed="true" aria-label="Dashboard"><span class="dashboard-tab-label">Dashboard</span></button>
+    <button data-ui-icon="calendar" id="calendarTab" aria-pressed="false" aria-label="Calendar"><span class="dashboard-tab-label">Calendar</span></button>
+    <button data-ui-icon="clock" id="plansTab" aria-pressed="false" aria-label="Plans"><span class="dashboard-tab-label">Plans</span></button>
+    <button data-ui-icon="globe" id="foodTab" aria-pressed="false" aria-label="Food Map"><span class="dashboard-tab-label">Food Map</span></button>
+    <button data-ui-icon="film" id="moviesTab" aria-pressed="false" aria-label="Movies"><span class="dashboard-tab-label">Movies</span></button>
+  </nav>
+  <div class="dashboard-actions">
+    <button data-ui-icon="settings" id="settingsButton" type="button">Settings</button>
+  </div>
+</aside>
+<div id="dashboardContent" class="dashboard-content">
+  <p id="status" role="status" hidden></p>
+  <template data-fragment="./dashboard.html"></template>
+  <template data-fragment="./calendar.html"></template>
+  <template data-fragment="./plans.html"></template>
+  <template data-fragment="./food.html"></template>
+  <template data-fragment="./movies.html"></template>
+</div></div>
+<template data-fragment="./settings.html"></template>
+<template data-fragment="./dialogs.html"></template>
+</main>
+<script type="module" src="./bootstrap.js"></script>
+</body>
+</html>

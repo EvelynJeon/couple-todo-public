@@ -1,0 +1,43 @@
+<div id="plans" hidden>
+  <section class="plans-shell">
+    <div class="plans-toolbar"><h2 class="page-heading" data-ui-icon="calendar">Weekly Plans</h2><button id="addPlan" class="primary" aria-controls="planEditor" aria-expanded="false">Add activity</button></div>
+    <div class="plans-modes" role="group" aria-label="Schedule view">
+      <button data-ui-icon="person" data-plan-mode="mine" aria-pressed="true">My Week</button>
+      <button data-ui-icon="partner" data-plan-mode="partner" aria-pressed="false"><span id="partnerWeekLabel">Partner’s Week</span></button>
+      <button data-ui-icon="people" data-plan-mode="both" aria-pressed="false">Both Schedules</button>
+      <button data-ui-icon="clock" data-plan-mode="free" aria-pressed="false">Find a Time</button>
+    </div>
+    <div id="planEditor" class="plan-editor" hidden>
+      <h3 id="planEditorTitle">Add activity</h3>
+      <form id="eventForm">
+        <input name="title" aria-label="Activity name" type="text" maxlength="100" placeholder="Activity name" required>
+        <label>Schedule
+          <select name="who">
+            <option value="0">My Week</option>
+            <option value="1">Partner’s Week</option>
+          </select>
+        </label>
+        <fieldset id="repeatDayFields">
+          <legend>Repeat on</legend>
+          <div id="repeatDays" class="repeat-days"></div>
+        </fieldset>
+        <label>Start <input name="start" type="time" required></label>
+        <label>End <input name="end" type="time" required></label>
+        <button class="primary">Save activity</button>
+        <button id="cancelPlan" type="button">Cancel</button>
+        <button id="deletePlan" type="button" class="trash-button" data-trash aria-label="Delete activity" title="Delete activity" hidden></button>
+      </form>
+      <p class="plans-note">Split overnight activities across two days. Choose 23:59 for the end of the day.</p>
+    </div>
+    <div class="plans-key">
+      <span id="planMyKey" class="badge plan-own">Me</span>
+      <span id="planPartnerKey" class="badge plan-partner" hidden>Partner</span>
+      <span id="planFreeKey" class="badge plan-free-key free" hidden>Both free</span>
+    </div>
+    <p id="planHint" class="plans-note"></p>
+    <div id="planScroll" class="plans-scroll" tabindex="0" aria-label="Weekly schedule. Scroll for more hours or days.">
+      <div id="week" class="plans-grid"></div>
+    </div>
+    <div id="planFreeSummary" class="plan-free-summary" hidden></div>
+  </section>
+</div>

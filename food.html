@@ -1,0 +1,48 @@
+<section id="food" class="food-shell" hidden>
+  <h2 class="page-heading food-heading" data-ui-icon="globe">Food Map</h2>
+  <svg id="foodWorldMap" class="food-map" viewBox="0 0 1000 510" role="img" aria-label="World map. Select a country on the map or use the country list below."></svg>
+  <p id="foodMapStatus" role="status" hidden></p>
+  <div class="food-country-controls">
+    <label for="foodCountry">Country</label>
+    <select id="foodCountry" disabled><option value="">Choose a country</option></select>
+  </div>
+  <div id="foodList" class="food-list" hidden>
+    <h3 id="foodCountryTitle"></h3>
+    <p id="foodVisitCount"></p>
+    <form id="foodForm">
+      <input name="title" type="text" maxlength="100" aria-label="Dish or restaurant" placeholder="Dish or restaurant" required>
+      <input name="location" type="text" maxlength="100" aria-label="City or location (optional)" placeholder="City or location (optional)">
+      <button id="addFood" class="primary">Add to list</button>
+    </form>
+    <p id="foodStatus" class="food-error" role="status" hidden></p>
+    <div id="foodItems"></div>
+  </div>
+</section>
+<dialog id="foodDetailDialog" aria-labelledby="foodDetailTitle">
+  <div class="food-detail-header">
+    <div><h2 id="foodDetailTitle"></h2><p id="foodDetailLocation"></p></div>
+  </div>
+  <p id="foodDetailStatus" role="status" hidden></p>
+  <div id="foodNoteView">
+    <h3>Notes</h3>
+    <p id="foodNoteText"></p>
+  </div>
+  <form id="foodDetailForm" hidden>
+    <label for="foodEditTitle">Title</label>
+    <input id="foodEditTitle" name="title" type="text" maxlength="100" required>
+    <label for="foodNote">Notes</label>
+    <textarea id="foodNote" name="note" maxlength="3000" placeholder="Leave a note…"></textarea>
+    <label for="foodPhotoFiles">Choose photos</label>
+    <input id="foodPhotoFiles" type="file" accept="image/*" multiple>
+  </form>
+  <div class="food-photo-section">
+    <h3>Photos</h3>
+    <div id="foodPhotoGallery"></div>
+  </div>
+  <footer class="food-detail-actions">
+    <button id="editFoodDetail" class="primary" type="button" disabled>Edit</button>
+    <button id="saveFoodDetail" class="primary" type="submit" form="foodDetailForm" hidden>Save changes</button>
+    <button id="cancelFoodDetailEdit" type="button" hidden>Cancel</button>
+    <button id="closeFoodDetail" type="button" autofocus>Close</button>
+  </footer>
+</dialog>

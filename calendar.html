@@ -1,0 +1,66 @@
+<section id="calendar" hidden>
+  <div class="calendar-tools">
+    <div class="month-heading page-heading" data-ui-icon="calendar"><h2 id="monthLabel"></h2></div>
+  </div>
+  <div class="calendar-legend" aria-label="Assignee colors">
+    <span class="badge calendar-me">Me</span>
+    <span id="calendarPartnerLabel" class="badge calendar-partner">Partner</span>
+    <span id="legacyCalendarLegend" class="badge calendar-both" hidden>Both of us</span>
+  </div>
+  <div class="calendar-scroll" tabindex="0" aria-label="Monthly calendar"><div id="calendarGrid" class="calendar-grid"></div></div>
+  <div class="calendar-month-navigation" role="group" aria-label="Calendar month navigation">
+    <button id="previousMonth" type="button" aria-label="Previous month" title="Previous month">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+    </button>
+    <button id="todayMonth" type="button">Today</button>
+    <button id="nextMonth" type="button" aria-label="Next month" title="Next month">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+    </button>
+  </div>
+</section>
+<dialog id="calendarDayDialog" aria-labelledby="calendarDayTitle">
+  <header class="calendar-day-header">
+    <h2 id="calendarDayTitle"></h2>
+    <button id="closeCalendarDay" type="button" autofocus>Close</button>
+  </header>
+  <div id="calendarDayItems"></div>
+  <footer class="calendar-day-footer">
+    <div id="calendarDayAddOptions" role="group" aria-label="Add to this date" hidden>
+      <button id="addDayTask" type="button">Task</button>
+      <button id="addDayEvent" type="button">Event</button>
+    </div>
+    <button id="calendarDayPlus" type="button" class="primary" aria-label="Add task or event" aria-controls="calendarDayAddOptions" aria-expanded="false">+</button>
+  </footer>
+</dialog>
+<dialog id="monthlyEventDialog" aria-labelledby="monthlyEventTitle">
+  <h2 id="monthlyEventTitle">Add event</h2>
+  <form id="monthlyEventForm">
+    <label for="monthlyEventName">Event name</label>
+    <input id="monthlyEventName" name="title" type="text" maxlength="100" required autofocus>
+    <label for="monthlyEventDate">Date</label>
+    <input id="monthlyEventDate" name="due_date" type="date" required>
+    <label for="monthlyEventRecurrence">Repeat</label>
+    <select id="monthlyEventRecurrence" name="recurrence">
+      <option value="none">Never</option>
+      <option value="weekly">Every week</option>
+      <option value="monthly">Every month</option>
+      <option value="yearly">Every year</option>
+    </select>
+    <small id="monthlyEventSeriesNote" hidden>Changes apply to the entire series.</small>
+    <label for="monthlyEventColor">Event color</label>
+    <div class="event-color-controls">
+      <input id="monthlyEventColor" type="color" value="#000000">
+      <input id="eventColorHex" type="text" aria-label="Event color HEX code" maxlength="7" placeholder="#000000" autocomplete="off" spellcheck="false">
+      <button id="saveEventColor" type="button">Save color</button>
+      <button id="removeSavedEventColor" type="button" hidden>Remove saved color</button>
+    </div>
+    <div id="eventPalette" class="event-palette" role="group" aria-label="Saved event colors" hidden></div>
+    <small id="eventColorStatus" role="status" hidden></small>
+    <p id="monthlyEventStatus" role="status" hidden></p>
+    <div class="controls">
+      <button id="deleteMonthlyEvent" type="button" class="trash-button" data-trash aria-label="Delete event" title="Delete event" hidden></button>
+      <button id="cancelMonthlyEvent" type="button">Cancel</button>
+      <button id="saveMonthlyEvent" class="primary">Save event</button>
+    </div>
+  </form>
+</dialog>

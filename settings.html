@@ -1,0 +1,29 @@
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <h2 id="settingsTitle">Settings</h2>
+  <form id="themeForm" novalidate>
+    <label for="accentHex">Button &amp; map highlight (HEX)</label>
+    <input id="accentHex" type="text" maxlength="7" placeholder="#000000" spellcheck="false" autocapitalize="off" aria-describedby="themeError" required>
+    <div id="savedHighlights" class="highlight-palette" hidden>
+      <p id="savedHighlightsLabel">Saved button &amp; map colors</p>
+      <div id="highlightSwatches" class="event-palette" role="group" aria-labelledby="savedHighlightsLabel"></div>
+    </div>
+    <label for="textHighlightHex">Text highlight (HEX)</label>
+    <input id="textHighlightHex" type="text" maxlength="7" placeholder="#000000" spellcheck="false" autocapitalize="off" aria-describedby="themeError" required>
+    <div id="savedTextColors" class="highlight-palette" hidden>
+      <p id="savedTextColorsLabel">Saved text highlights</p>
+      <div id="textHighlightHexSwatches" class="event-palette" role="group" aria-labelledby="savedTextColorsLabel"></div>
+    </div>
+    <label for="backgroundHex">Background color (HEX)</label>
+    <input id="backgroundHex" type="text" maxlength="7" placeholder="#ffffff" spellcheck="false" autocapitalize="off" aria-describedby="themeError" required>
+    <div id="savedBackgroundColors" class="highlight-palette" hidden>
+      <p id="savedBackgroundColorsLabel">Saved background colors</p>
+      <div id="backgroundHexSwatches" class="event-palette" role="group" aria-labelledby="savedBackgroundColorsLabel"></div>
+    </div>
+    <p id="themeError" role="status" hidden></p>
+    <div class="controls">
+      <button id="resetAccent" type="button">Use default colors</button>
+      <button id="cancelSettings" type="button">Cancel</button>
+      <button id="saveThemeColor" class="primary">Save colors</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,72 @@
+<section id="todo" aria-label="Task dashboard">
+  <div class="dashboard-bar">
+    <div class="dashboard-greeting">
+      <time id="dashboardDate"></time>
+      <div class="dashboard-greeting-row">
+        <h2 id="dashboardGreeting">Welcome back</h2>
+        <button id="openTaskArchive" type="button">Archive</button>
+      </div>
+    </div>
+    <form id="taskForm">
+      <input name="title" aria-label="Task" type="text" maxlength="100" placeholder="What needs to be done?" required>
+      <label class="task-due-date" for="taskDueDate">
+        Due date
+        <input id="taskDueDate" name="due_date" type="date">
+      </label>
+      <button class="primary">Add task</button>
+      <details id="taskOptions">
+        <summary>More options</summary>
+        <div class="task-option-fields">
+          <label class="task-assignee-field">
+            <span class="task-assignee-caption">Assignee</span>
+            <select name="who" aria-label="Assignee"></select>
+          </label>
+          <label class="task-due-date" for="taskRecurrence">
+            Repeat
+            <select id="taskRecurrence" name="recurrence">
+              <option value="none">Never</option>
+              <option value="weekly">Every week</option>
+              <option value="monthly">Every month</option>
+              <option value="yearly">Every year</option>
+            </select>
+          </label>
+        </div>
+      </details>
+    </form>
+  </div>
+  <div class="dashboard-lists">
+    <article class="task-card mine"><h2>My Tasks <span id="myTaskCount" class="task-count"></span></h2><div id="myTasks"></div></article>
+    <article class="task-card partner"><h2><span id="partnerTasksHeading">Partner’s Tasks</span> <span id="partnerTaskCount" class="task-count"></span></h2><div id="partnerTasks"></div></article>
+  </div>
+</section>
+<dialog id="editTaskDialog" aria-labelledby="editTaskHeading">
+  <h2 id="editTaskHeading">Edit task</h2>
+  <form id="editTaskForm">
+    <label for="editTaskTitle">Task</label>
+    <input id="editTaskTitle" name="title" type="text" maxlength="100" required autofocus>
+    <label for="editTaskWho">Assignee</label>
+    <select id="editTaskWho" name="who"></select>
+    <label for="editTaskDue">Due date</label>
+    <input id="editTaskDue" name="due_date" type="date">
+    <label for="editTaskRecurrence">Repeat</label>
+    <select id="editTaskRecurrence" name="recurrence">
+      <option value="none">Never</option>
+          <option value="weekly">Every week</option>
+          <option value="monthly">Every month</option>
+          <option value="yearly">Every year</option>
+    </select>
+    <small id="editTaskSeriesNote" hidden>Changes apply to the entire series.</small>
+    <p id="editTaskStatus" role="status" hidden></p>
+    <div class="controls">
+      <button id="deleteEditTask" type="button" class="trash-button" data-trash aria-label="Delete task" title="Delete task"></button>
+      <button id="cancelEditTask" type="button">Cancel</button>
+      <button id="saveEditTask" class="primary">Save changes</button>
+    </div>
+  </form>
+</dialog><dialog id="taskArchiveDialog" aria-labelledby="taskArchiveTitle">
+  <div class="task-archive-heading">
+    <h2 id="taskArchiveTitle">Task Archive</h2>
+    <button id="closeTaskArchive" type="button" autofocus>Close</button>
+  </div>
+  <div id="taskArchiveItems"></div>
+</dialog>

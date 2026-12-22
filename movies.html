@@ -1,0 +1,35 @@
+<section id="movies" class="movies-shell" hidden>
+  <div class="movies-heading">
+    <h2 class="page-heading" data-ui-icon="film">Movies</h2>
+    <button id="addMovie" type="button" class="primary">Add movie</button>
+  </div>
+  <p id="moviesStatus" role="status" hidden></p>
+  <div id="movieGrid" class="movie-grid"></div>
+</section>
+<dialog id="movieDialog" aria-labelledby="movieDialogTitle">
+  <h2 id="movieDialogTitle"></h2>
+  <p id="movieDialogStatus" role="status" hidden></p>
+  <div class="movie-detail-layout">
+    <div id="movieDetailPoster"></div>
+    <div id="movieView">
+      <span id="movieWatchedStatus" class="movie-status"></span>
+      <h3>Notes</h3>
+      <p id="movieNotesText"></p>
+    </div>
+    <form id="movieEditor" hidden>
+      <label for="movieTitleInput">Movie title</label>
+      <input id="movieTitleInput" name="title" type="text" maxlength="100" required>
+      <label for="moviePosterInput">Poster photo</label>
+      <input id="moviePosterInput" type="file" accept="image/*">
+      <label for="movieNotesInput">Notes</label>
+      <textarea id="movieNotesInput" maxlength="3000" placeholder="Leave a note…"></textarea>
+      <label class="movie-watched-label"><input id="movieWatchedInput" type="checkbox"> Watched</label>
+    </form>
+  </div>
+  <footer class="movie-dialog-footer">
+    <button id="editMovie" type="button" class="primary">Edit</button>
+    <button id="saveMovie" type="submit" form="movieEditor" class="primary" hidden>Save movie</button>
+    <button id="cancelMovieEdit" type="button" hidden>Cancel</button>
+    <button id="closeMovie" type="button" autofocus>Close</button>
+  </footer>
+</dialog>

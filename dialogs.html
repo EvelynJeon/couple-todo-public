@@ -1,0 +1,17 @@
+<dialog id="deleteDialog" aria-labelledby="deleteTitle"><form method="dialog"><p id="deleteTitle">Delete this item?</p><button value="cancel" autofocus>Cancel</button><button value="delete" class="primary trash-button" data-trash aria-label="Confirm deletion" title="Confirm deletion"></button></form></dialog>
+<dialog id="repeatDeleteDialog" aria-labelledby="repeatDeleteTitle" aria-describedby="repeatDeleteDate">
+  <h2 id="repeatDeleteTitle">Delete repeating item</h2>
+  <p id="repeatDeleteDate"></p>
+  <form id="repeatDeleteForm">
+    <button value="single" data-destructive>Only this occurrence</button>
+    <button value="following" data-destructive>This and following occurrences</button>
+    <button value="all" data-destructive>Entire series</button>
+    <button id="cancelRepeatDelete" type="button" autofocus>Cancel</button>
+    <p id="repeatDeleteStatus" role="status" hidden></p>
+  </form>
+</dialog>
+<template id="trashIcon">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>
+  </svg>
+</template>
