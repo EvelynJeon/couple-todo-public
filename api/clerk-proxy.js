@@ -11,9 +11,12 @@ export default {
 
     const proxy = new URL(proxyUrl);
     if (url.origin !== proxy.origin) return new Response('Not found', {status:404});
-    if (url.pathname.startsWith('/api/clerk/')) {
-      url.pathname = proxy.pathname + url.pathname.slice('/api/clerk'.length);
+    if (url.pathname === '/api/clerk-proxy') {
+      const path = url.searchParams.get('__clerk_path');
+      if (!path) return new Response('Not found', {status:404});
+      url.pathname = proxy.pathname + '/' + path;
     }
+    url.searchParams.delete('__clerk_path');
     if (!url.pathname.startsWith(proxy.pathname + '/')) {
       return new Response('Not found', {status:404});
     }
